@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advait's Laser Battle Island</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-container"></div>
+    <div id="screen-flash" aria-hidden="true"></div>
+
+    <!-- Top-left Game, Rank, Level & XP Card -->
+    <div id="hud-top-left" class="hud-card">
+      <div class="badge-row">
+        <span class="game-badge">MISSION 6</span>
+        <span id="rank-badge" class="rank-badge">Paint Rookie</span>
+        <span id="gamepad-badge" class="gamepad-badge hidden">Gamepad Ready</span>
+      </div>
+      <h1 id="hud-title">Laser Battle Island</h1>
+      <p id="hud-hero">
+        Lv <b id="level-display">1</b> <span id="hero-name-display">Advait</span>
+        <span class="dot-sep">•</span>
+        <span id="xp-text">0 / 100 XP</span>
+      </p>
+      <div class="xp-track">
+        <div id="xp-bar-fill" class="xp-fill"></div>
+      </div>
+      <div class="profile-totals">
+        <span>Points: <b id="points-display">0</b></span>
+        <span>Wins: <b id="wins-display">0</b></span>
+      </div>
+    </div>
+
+    <!-- Circular Radar Minimap below top-left card -->
+    <div id="hud-minimap" class="hud-card">
+      <canvas id="minimap-canvas" width="136" height="136"></canvas>
+      <div class="minimap-legend">
+        <span class="leg-rusher">Rusher</span>
+        <span class="leg-sniper">Sniper</span>
+        <span class="leg-scav">Scav</span>
+      </div>
+    </div>
+
+    <div id="zone-warning" class="hidden">Get Inside the Safe Zone!</div>
+
+    <!-- Top-right Battle Scoreboard & Quick Actions -->
+    <div id="hud-top-right" class="hud-card">
+      <div class="battle-pills">
+        <span class="alive-pill">ALIVE: <b id="alive-count">8</b></span>
+        <span class="tagged-pill">TAGGED: <b id="tagged-count">0</b></span>
+      </div>
+      <div id="stat-label" class="stat-label">SKY DROP</div>
+      <div id="status-text" class="stat-value">Ready to Drop!</div>
+      <div class="splash-counter">Paint Splashes: <b id="splash-count">0</b></div>
+      <div class="hud-actions">
+        <button id="redeploy-button" type="button">Drop Again (R)</button>
+        <button id="locker-button" type="button">Themes (T)</button>
+        <button id="remote-button" type="button">Remote: OFF</button>
+        <button id="pause-button" type="button">Menu (P)</button>
+        <button id="sound-button" type="button">Sound: ON (M)</button>
+      </div>
+    </div>
+
+    <!-- Combo & Event Callout Banner -->
+    <div id="combo-callout" class="hidden" aria-live="polite"></div>
+
+    <!-- Center Crosshair + Hit-Marker -->
+    <div id="crosshair" aria-hidden="true">
+      <span class="dot"></span>
+    </div>
+    <div id="hit-marker" aria-hidden="true">
+      <span class="hm-tick hm-1"></span>
+      <span class="hm-tick hm-2"></span>
+      <span class="hm-tick hm-3"></span>
+      <span class="hm-tick hm-4"></span>
+    </div>
+
+    <!-- Bottom Free Fire-style Shield/HP + Controls Stack (never overlaps!) -->
+    <div id="hud-bottom-stack">
+      <div id="hud-vitals" class="hud-card">
+        <div class="vital-row">
+          <span class="vital-label shield-text">SHIELD</span>
+          <div class="bar-track">
+            <div id="shield-bar-fill" class="bar-fill shield-fill"></div>
+          </div>
+          <span id="shield-value" class="vital-number">50</span>
+        </div>
+        <div class="vital-row">
+          <span class="vital-label hp-text">HP</span>
+          <div class="bar-track">
+            <div id="hp-bar-fill" class="bar-fill hp-fill"></div>
+          </div>
+          <span id="hp-value" class="vital-number">100</span>
+        </div>
+      </div>
+
+      <div id="hud-controls" class="hud-card">
+        <span><b>WASD</b> / Stick: Move</span>
+        <span><b>Space / A</b>: Dive &amp; Jump</span>
+        <span><b>Click / F / RT</b>: Blast</span>
+        <span><b>R / Start</b>: Drop</span>
+        <span><b>T / Y</b>: Themes</span>
+        <span><b>M</b>: Sound</span>
+      </div>
+    </div>
+
+    <!-- Friendly Start Screen Overlay -->
+    <div id="start-overlay">
+      <div class="start-card">
+        <div class="mission-pill">MISSION 6: TV + GAMEPAD + MINIMAP EDITION!</div>
+        <h2 id="overlay-title">Laser Battle Island</h2>
+        <p class="subtitle">
+          Ready, <b id="overlay-hero">Advait</b>? Watch your radar minimap, battle
+          <b>Rushers</b>, <b>Rooftop Snipers</b> &amp; <b>Scavengers</b>, earn XP to level up,
+          and unlock awesome themes!
+        </p>
+        <div class="controls-preview">
+          <div><b>Radar Minimap</b> — Purple = Rooftop Snipers, Red = Rushers, Yellow = Scavengers</div>
+          <div><b>Combos &amp; XP</b> — Tag bots (+10 pts / +20 XP), Rooftop bonus (+5 pts), Medkit (+5 pts)</div>
+          <div><b>Left Click / F / RT</b> — Fire Glowing Lasers &amp; Paint Splashes!</div>
+          <div><b>W A S D / Gamepad Sticks</b> — Run, Look, Dive &amp; Jump onto Roofs!</div>
+        </div>
+        <div id="controller-start-status" class="controller-status">
+          Controller: Press <b>A</b> or <b>Start</b> (try <b>MODE</b> button if not detected)
+        </div>
+        <div class="overlay-btn-row">
+          <button id="play-button" type="button">DROP INTO BATTLE!</button>
+          <button id="start-arena-button" type="button" class="secondary-btn">PLAY ARENA</button>
+        </div>
+        <button id="start-locker-button" type="button" class="link-btn">Open Themes &amp; Ranks Locker (T)</button>
+      </div>
+    </div>
+
+    <!-- Match End Victory Podium / Retry Overlay -->
+    <div id="result-overlay" class="hidden">
+      <div class="start-card result-card">
+        <div id="result-badge" class="mission-pill booyah-pill">VICTORY #1</div>
+        <h2 id="result-title">BOOYAH!</h2>
+        <p id="result-subtitle" class="subtitle">
+          Awesome job! You tagged all the paintball bots on the island!
+        </p>
+        <div id="result-stats" class="controls-preview result-stats"></div>
+        <div id="controller-start-status" class="controller-status">
+          Controller: Press <b>A</b> or <b>Start</b> (try <b>MODE</b> button if not detected)
+        </div>
+        <div class="overlay-btn-row">
+          <button id="arena-button" type="button">PLAY ARENA</button>
+          <button id="retry-button" type="button" class="secondary-btn">DROP AGAIN</button>
+        </div>
+        <button id="result-locker-button" type="button" class="link-btn">Check Themes &amp; Ranks</button>
+      </div>
+    </div>
+
+    <!-- TV Pause & Quick Actions Menu -->
+    <div id="pause-overlay" class="hidden">
+      <div class="start-card pause-card">
+        <div class="mission-pill">PAUSED — GAME MENU</div>
+        <h2>Advait's Laser Island</h2>
+        <div id="controller-pause-status" class="controller-status">
+          Use <b>D-Pad / Arrows</b> + <b>A / OK / Start</b>
+        </div>
+        <div class="pause-menu-buttons">
+          <button id="resume-button" type="button">RESUME GAME</button>
+          <button id="pause-arena-button" type="button" class="secondary-btn">PLAY ARENA</button>
+          <button id="pause-drop-button" type="button" class="secondary-btn">DROP AGAIN (R)</button>
+          <button id="pause-locker-button" type="button" class="secondary-btn">THEMES &amp; RANKS (T)</button>
+          <button id="pause-remote-button" type="button" class="secondary-btn">TV REMOTE MODE: OFF</button>
+          <button id="pause-sound-button" type="button" class="secondary-btn">SOUND: ON (M)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Themes & Ranks Locker Modal -->
+    <div id="locker-overlay" class="hidden">
+      <div class="start-card locker-card">
+        <div class="mission-pill">HERO RANKS &amp; THEMES LOCKER</div>
+        <h2>Advait's Locker</h2>
+        <div id="locker-summary" class="locker-summary"></div>
+        <div id="theme-list" class="theme-list"></div>
+        <button id="close-locker-button" type="button">BACK TO GAME</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
